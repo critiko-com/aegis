@@ -1,0 +1,17 @@
+{
+  "name": "critiko",
+  "owner": {
+    "name": "Critiko"
+  },
+  "metadata": {
+    "description": "The aegis plugin: a skill that drives the aegis command on an app you own."
+  },
+  "plugins": [
+    {
+      "name": "aegis",
+      "source": "plugins/aegis",
+      "description": "Check an app you own with the aegis command: whether one account can read another's data. Then fix, recheck and save the check as a regression test.",
+      "version": "0.1.0"
+    }
+  ]
+}

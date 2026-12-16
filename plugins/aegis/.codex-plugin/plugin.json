@@ -1,0 +1,24 @@
+{
+  "name": "aegis",
+  "description": "Check an app you own with the aegis command: whether one account can read another's data. Then fix, recheck and save the check as a regression test.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Critiko"
+  },
+  "license": "MIT",
+  "homepage": "https://critiko.com",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Aegis",
+    "shortDescription": "Check an app you own with the aegis command",
+    "longDescription": "Check an app you own with the aegis command: whether one account can read another's data. Then fix, recheck and save the check as a regression test.",
+    "developerName": "Critiko",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Skills"
+    ],
+    "defaultPrompt": [
+      "Check my app with Aegis."
+    ]
+  }
+}
