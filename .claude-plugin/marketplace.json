@@ -11,7 +11,7 @@
       "name": "aegis",
       "source": "./plugins/aegis",
       "description": "Check an app you own with the aegis command: whether one account can read another's data. Then fix, recheck and save the check as a regression test.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }
