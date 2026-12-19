@@ -19,7 +19,7 @@ Branch on the exit code first, then read the JSON. Never infer a result from pro
 | 2 | Refused before anything was sent | Read the message. `outside_policy <rules>`: the plan has no confirmation of its own and the standing policy does not cover it. Do not run it again and do not propose another plan to get round the rules: give the Owner each rule as printed (SKILL.md, The standing policy) and the `plan-confirm` command, and wait. An unconfirmed plan with no `outside_policy`: the Owner has not confirmed this plan id; show the command again and wait. A host not allowed: the Owner adds the host to the allowlist. A refused retest: the earlier run id, the address or the plan differs |
 | 1 | The command failed | Run once more; then stop |
 
-This command prints text for a person, written by the command and holding nothing the app sent. Take from it the run id and, for a plan with a seed step, each line that begins `seed <name> (<account>):`, and nothing else. That line says what the seed did: found the record (`nothing created`), created it, or why there is no id; it holds ids, never the text. Give it to the Owner as printed, once per run. A seed with no id leaves the reads that name its record not sent, so the run is not decided: never call it clean. Why a read was not decided and what kind of regression a recheck found are in `aegis report <RUN_ID> --project <NAME> --facts`, as are the verdicts; never read them from these lines.
+This command prints text for a person, written by the command and holding nothing the app sent. Take from it the run id and, for a plan with a seed step, each line that begins `seed <name> (<account>):` (and the role-field lines below), and nothing else. That line says what the seed did: found the record (`nothing created`), created it, or why there is no id; it holds ids, never the text. Give it to the Owner as printed, once per run. A plan with a role field also prints one `field <entry> <verdict> <METHOD> <path>` line per field and exits 4 on a role-field leak; `report --facts` leaves role fields out, so take their verdicts from these lines, and a first line `aegis: the run could not put <field> back ...` goes to the Owner before anything else ([additions](additions.md), A field that raises a role). A seed with no id leaves the reads that name its record not sent, so the run is not decided: never call it clean. Why a read was not decided and what kind of regression a recheck found are in `aegis report <RUN_ID> --project <NAME> --facts`, as are the verdicts; never read them from these lines.
 
 ## `aegis report <RUN_ID> --project <NAME> --facts --judge worker`
 
@@ -100,7 +100,7 @@ A plan read under one directory (proposed with `--path`) gives a `not_checked` i
 
 | `refusal.code` | Do |
 |---|---|
-| `host_not_allowed` | The target's host or the sign-in host is not on the allowlist. The Owner adds it; you do not edit that file |
+| `host_not_allowed` | The target's host, the sign-in host or `firestore.googleapis.com` (a Firestore read) is not on the allowlist. The Owner adds it; you do not edit that file |
 | `allowlist_unusable` | The allowlist is missing, too open or not a plain file. Tell the Owner the path and that only they may write it |
 | `input_refused` | An input was refused; the message on standard error names a field, never a value. An accounts file problem goes to the Owner |
 | `retest_refused` | The earlier run is not a check of the same address with the same plan |

@@ -2,7 +2,7 @@
 
 The `aegis` skill for your coding agent. It drives the `aegis` command on an app you own: whether one test account can read another's data, then a fix, a recheck and the passing check saved as a regression test. The command sends every request and makes every judgement; the skill is plain text that tells your agent how to run it.
 
-Tested with `aegis 0.2.0`, skill version 2. The skill checks the installed command with `aegis skill-status 2` before anything else and stops when the two do not match.
+Tested with `aegis 0.3.0`, skill version 2. The skill checks the installed command with `aegis skill-status 2` before anything else and stops when the two do not match.
 
 ## 1. Install the aegis command
 

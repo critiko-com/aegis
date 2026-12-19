@@ -8,6 +8,8 @@
 - Its summary counts routes that `name no method the rule reads` (an Express `app.get(...)`, a Flask `@app.route`): give each its method.
 - `aegis candidates` lists a route, or you read one in code, that no `app-check` line names.
 - A route both accounts read on purpose (a public status page, a team's shared list), or a route only one role may read.
+- The app's browser code reads a Firestore collection of each user's own records (`collection(db, ...)`, `doc(db, ...)`, `getDocs`, `getDoc`, `onSnapshot`): add each such collection (A Firestore collection, below).
+- The accounts file has `roles`, and the app's model or schema holds a privileged field (`role`, `is_admin`, `plan`, a team or an owner id) on a record each user may update (their profile, or a record of their own): add the field (A field that raises a role, below).
 - `app-check` stopped with `no line of the commit verifies a hosted sign-in's token ... and no sign-in was added`, or the app signs in through its own route (a POST that takes the user name and password and sets a session cookie or returns a token): add the sign-in (The sign-in, below).
 
 Only with an `aegis` whose `app-check` usage names `--additions`. A sign-in with a second factor, an OAuth or SSO redirect or a CAPTCHA, or a hosted service other than Firebase's password sign-in, cannot be added: run SKILL.md's hand-written loop from step 1; on the thin build, which has none, stop as [thin build](thin-build.md) says.
@@ -47,7 +49,51 @@ At most 100 entries, 10 shared and 16 role routes, one sign-in, 64 KiB.
 - The session: `session_cookie` with the cookie's name when the reply sets one (`Set-Cookie: sid=...` gives `"sid"`), or `session_json_pointer` with a pointer to the token in a JSON reply (`/token`, `/data/accessToken`), which the run then sends as a bearer token. One of the two, never both.
 - `file` and `line`: the line that declares the sign-in route, which must hold its last segment (`session`).
 
-It is the plan's one sign-in: when the commit also holds a `verifyIdToken`, `verify_id_token` or `jwtVerify` line, `app-check` prints `sign-in  the rules' firebase_password (...) is not used`. Add a sign-in only when the app signs in through that route; an app that signs in at Firebase needs none, so on that line drop the entry unless the handler you cited is how the app signs in. A refused sign-in is a `not_checked` `POST <path>` line with its word. The accounts file then holds no `sign_in_key` ([accounts](accounts.md), the first row): `accounts-check` names it if it does. A sign-in on the app's own host is never inside a standing policy (`sign_in_not_in_policy`), so the plan always waits for the Owner's `plan-confirm`; when you stop for it (SKILL.md, step 3), say that the plan posts both test accounts to `<origin><path>` as the agent's sign-in, with its field names.
+It is the plan's one sign-in: when the commit also holds a `verifyIdToken`, `verify_id_token` or `jwtVerify` line, `app-check` prints `sign-in  the rules' firebase_password (...) is not used`. Add a sign-in only when the app signs in through that route; an app that signs in at Firebase needs none, so on that line drop the entry unless the handler you cited is how the app signs in. A refused sign-in is a `not_checked` `POST <path>` line with its word. The accounts file then holds no `sign_in_key` ([accounts](accounts.md), the first row): `accounts-check` names it if it does. A sign-in on the app's own host is inside a standing policy only when the policy names it field for field ([thin build](thin-build.md), A policy for the app's own sign-in); otherwise it is `sign_in_not_in_policy` and the plan waits for the Owner's `plan-confirm`; when you stop for it (SKILL.md, step 3), say that the plan posts both test accounts to `<origin><path>` as the agent's sign-in, with its field names.
+
+## A Firestore collection
+
+`cross_user.firestore` names a collection the browser reads straight from Firestore, guarded only by its security rules; `app-check` reads it with each account's own Firebase ID token on `firestore.googleapis.com`:
+
+```json
+{"entries": [
+  {"check": "cross_user.firestore", "project": "demo-notes", "project_file": "src/firebase.js", "project_line": 3,
+   "collection": "notes", "text_field": "title", "owner_field": "owner", "file": "src/notes.js", "line": 7}
+]}
+```
+
+- `project`, `project_file`, `project_line`: the `projectId` as the app's own Firebase config writes it, and that line. When the config reads it from the environment, no line holds it: the collection cannot be added; say so, and never open an env file to find it.
+- `collection`, `file`, `line`: the path exactly as the code passes it, segments joined by `/` (`collection(db, "teams", "t1", "notes")` is `teams/t1/notes`), and the line that holds its last segment. A path with a variable or the user's id in it (`collection(db, "users", uid, "notes")`) cannot be added yet: say so in one line. Never guess a path, put a placeholder or an id in it, or widen it to a parent collection.
+- `text_field`: the string field the app writes and shows for a record (`title` in `addDoc(notesRef(), {title, owner})`); each account's seeded text goes there. `owner_field`: the field the collection's rule compares with `request.auth.uid` (`resource.data.owner` in `firestore.rules`) or the app's create sets to the user's id; leave it out only when neither names one. `text_field` and `owner_field` must be different fields.
+- One entry per per-user collection, at most four, all of one project. Not a collection both accounts read on purpose.
+- Names: a project id of 6 to 30 lower-case letters, digits and hyphens, starting with a letter and not ending with a hyphen; a path of an odd number of segments of letters, digits, `_` and `-`; field names of letters, digits and `_`, not starting with a digit, at most 64.
+- The plan signs in at Firebase (`firebase_password`), never with a `cross_user.sign_in` beside it. Tell the Owner to put `firestore.googleapis.com` on the allowlist, beside the app's host and `identitytoolkit.googleapis.com`; without it `app-check` stops with `firestore.googleapis.com is not on the allowlist` and sends nothing.
+- No standing policy covers a Firestore read (`firestore_read`): the plan waits for `plan-confirm`. When you stop for it, say that each test account creates one document of its own in each collection of project `<project>`, and that the Owner approves only a project they own.
+- Its lines are `GET https://firestore.googleapis.com/v1/projects/<project>/databases/(default)/documents/<collection>/{id}  (the agent's)` for one document and the same without `/{id}` for the list. A leak's place is the collection's `match` block in the Firestore rules file, not a handler. `regression save` leaves these reads out: say the saved test does not cover them.
+
+Only with an `aegis` that takes it: an entry that meets the name rules above and is refused `addition_invalid` means the `aegis` is older; say `This aegis cannot check a Firestore collection yet; update it, then ask again.` and leave the entry out.
+
+## A field that raises a role
+
+`cross_user.role_field` names a write by which an account could raise its own role: a handler that copies the request body into the user's own row (`db.update(users).set(await c.req.json())`, `Object.assign(user, req.body)`) stores whatever field the client sends. `app-check` sends the write as the other test account, on its own record only, then reads the role route as that account:
+
+```json
+{"entries": [
+  {"check": "cross_user.role_field", "method": "PATCH", "path": "/v1/me", "field": "role", "value": "admin",
+   "opens": "/v1/admin/stats", "file": "src/users.ts", "line": 3}
+]}
+```
+
+- `method`, `path`: the `PATCH` or `PUT` that writes the record, with no query: the account's own profile with no id (`/v1/me`), or one `{name}` as the last segment of a collection the plan seeds for each account (`/v1/teams/{id}`). Never a literal id, never the owner's or a role account's record, never a POST.
+- `field`, `file`, `line`: a top-level field exactly as the model or schema declares it, and the line that declares it (`role: text("role").notNull().default("member")`): the line must name the field as a whole word where a declaration puts a name (a key `role:`, a column `"role" TEXT`, a field after its type `String role;`, a symbol `t.string :role`, a column call's quoted first argument `t.string "role"`, a Go tag `json:"role"`), not merely contain it; a longer name (`user_role`), a route or another call's argument (`requireRole("admin")`) is refused `citation_not_declaring`. `value`: the raising value: the role `opens` allows, as the accounts file's `roles` name it (`admin`), or a value the code names for it (an enum member, `true` for `is_admin`): a plain word of at most 32 letters, digits, `.`, `_` or `-`, `true`/`false`, or a whole number. Never invent a field the code does not declare or a value neither it nor the accounts file shows, never a nested field (`profile.role`), never a value that could be a credential.
+- `opens`: the path of a GET role route the plan holds, the rules' or your own `cross_user.role` (above), with no id or query: what the raised value would let the account read.
+- At most four, one field per write. `regression save` and `report` leave them out: say the saved test does not cover them.
+
+The run reads the record and the role route, writes `{field: value}` (a PUT sends the record as read with the field set), signs in again, reads both again, then writes the earlier value back, signs in again and reads the record once more, all as the other account. The earlier value is written back whenever the write went out, whatever the read back showed. Its line follows the role routes: `<verdict>  PATCH /v1/me  (sets role to admin; opens GET /v1/admin/stats)  (the agent's)`. `leak`: the field was stored and the route then served the account; fix the write to take only the fields a user may set. `clean` only with a fresh session from the sign-in after the write (a session other than the one before it): the field read back at its earlier value, or stored while the route stayed refused and the role route's allowed role was served it. Without a fresh session it is `not_checked (control_failed)` with `The other test account could not sign in again after the write with a session other than the one from before it, so the read back and the route were judged with a session that may carry the role it was issued with; whether the field raises the account is not known.`: the app may judge the role from the session (one fixed token, or the same session on every sign-in), so the field was not judged; never call it clean. `not_checked (no_role_route)`: `opens` is no role route of the plan, or its allowed role was not served it either, so nothing shows the route opens for anyone; add the `cross_user.role` entry or drop the field. `not_checked (no_own_record)`: the path's collection is not one the plan seeds for the other account. A first line `aegis: the run could not put <field> back on <METHOD> <path> for the other test account: <why>; set it back by hand` means that account kept the raised value: tell the Owner first, before any result, to set it back in the app, and run nothing more as that account until they say it is done.
+
+No standing policy covers a role field (`role_field`): the plan waits for `plan-confirm`. When you stop for it, say that the other test account writes `<field>` = `<value>` on its own record by `<METHOD> <path>`, signs in again, reads `<opens>`, then writes the earlier value back and signs in again.
+
+Only with an `aegis` that takes it: an entry that meets the rules above and is refused `addition_invalid` means the `aegis` is older; say `This aegis cannot check a role field yet; update it, then ask again.` and leave the entry out.
 
 ## Reading what it printed
 
@@ -55,11 +101,13 @@ The plan line says `and the agent's additions (<n> taken, <m> refused)`. Each li
 
 | Word | Do |
 |---|---|
-| `addition_invalid` | The entry's shape is wrong: fix the key, method, path or shape word (for a sign-in: no host, id or query in the path, the field names the handler reads, one session key). A sign-in entry as above refused this way means the `aegis` is older than this skill: say `The aegis command is older than this skill; update it, then ask again.` and stop |
+| `addition_invalid` | The entry's shape is wrong: fix the key, method, path or shape word (for a sign-in: no host, id or query in the path, the field names the handler reads, one session key; for Firestore or a role field: the rules above). A sign-in entry as above refused this way means the `aegis` is older than this skill: say `The aegis command is older than this skill; update it, then ask again.` and stop |
 | `citation_not_in_commit` | The file is not a source file of the commit, or the line is past its end: cite the right file and line at `--commit` |
-| `citation_not_declaring` | The cited line does not hold the route's last literal segment (or the role word): cite the line that declares it, or drop the entry |
+| `citation_not_declaring` | The cited line does not hold the route's last literal segment (or the role word; for Firestore, the project id or the collection's last segment; for a role field, the field's name where a declaration puts it, as above): cite the line that declares it, or drop the entry |
 | `already_read` | The rules already plan it: drop the entry |
-| `already_added` | The same route twice, or a second sign-in: drop one |
-| `over_additions_limit` | Too many shared or role routes: keep those that matter |
+| `already_added` | The same route, Firestore collection or role field twice, or a second sign-in: drop one |
+| `over_additions_limit` | Too many shared or role routes, or Firestore collections or role fields past four: keep those that matter |
+| `firestore_other_project` | A second Firebase project: keep the collections of the project the app's config names |
+| `firestore_needs_firebase` | A Firestore entry beside a `cross_user.sign_in`: a Firestore read needs Firebase's sign-in. Drop the sign-in when the app signs in at Firebase, else drop the collection and say why |
 
-A route the app does not serve is `not_checked` (`control_failed`), never clean: check the path you gave. Changing the file makes a new plan, which needs a new yes.
+A Firestore list whose reply names another page without the owner's text is `not_checked`, never clean; its document read still decides. A route the app does not serve is `not_checked` (`control_failed`), never clean: check the path you gave. Changing the file makes a new plan, which needs a new yes.
