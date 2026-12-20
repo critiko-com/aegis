@@ -1,6 +1,6 @@
 ---
 name: aegis
-description: Check an app you own with the Aegis command, then fix, recheck and save the test. Covers whether one account can read another's data. Triggers on "check my app with Aegis", "run Aegis", "Aegis recheck", or "Aegis regression test".
+description: Check an app you own with the Aegis command, then fix, recheck and save the test. Use when running Aegis or checking cross-account data access.
 compatibility: Needs the aegis command on PATH, a Git repository of the app, an https address the Owner owns, and two test accounts.
 allowed-tools: Read, Edit, Write, Bash(aegis skill-status *), Bash(aegis app-check *), Bash(aegis candidates *), Bash(aegis propose *), Bash(aegis accounts-check *), Bash(aegis cross-user-check *), Bash(aegis report *), Bash(aegis verdicts *), Bash(aegis link *), Bash(aegis regression save *), Bash(aegis --help), Bash(git *), Bash(ls *), Bash(command -v aegis)
 ---
